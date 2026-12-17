@@ -26,6 +26,10 @@
         <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="2" width="5" height="4" rx="1"/><rect x="2" y="14" width="5" height="4" rx="1"/><rect x="13" y="14" width="5" height="4" rx="1"/><path d="M10 6v4M4.5 14v-2.5h11V14"/></svg>
         <span>Gerarchica</span>
       </button>
+      <button data-mode="scout" role="radio" title="Scouting: con chi conviene collaborare a una label (S)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="10" r="2.5"/><circle cx="15.5" cy="10" r="2.5"/><path d="M7.5 10h5" stroke-dasharray="1.5 2.2"/></svg>
+        <span>Scouting</span>
+      </button>
     </div>
 
     <div class="stepper" id="hops" title="Distanza massima dal centro nella vista ego">
@@ -72,7 +76,37 @@
       <ul id="search-results" class="search-results" role="listbox"></ul>
     </div>
 
-    <div class="scroll">
+    <!-- comandi della vista Scouting -->
+    <div class="scroll only-scout">
+      <section>
+        <h2>La tua label</h2>
+        <div class="combo">
+          <input id="sc-label" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-label="Scegli la label" aria-expanded="false" aria-controls="sc-label-list" />
+          <ul id="sc-label-list" class="search-results" role="listbox"></ul>
+        </div>
+        <p class="hint" id="sc-label-info"></p>
+      </section>
+      <section>
+        <h2>Che cosa vuoi ottenere</h2>
+        <div id="sc-objectives" class="goals" role="radiogroup" aria-label="Obiettivo"></div>
+        <div id="sc-target-box" class="field"><label for="sc-target">Genere da rafforzare</label><select id="sc-target"></select></div>
+        <div class="field"><label for="sc-act" id="sc-act-title">Chi metti in campo</label><select id="sc-act"></select></div>
+        <label class="switch-row" title="Esclude chi è noto più del doppio rispetto al tuo act">
+          <span>Solo alla mia portata</span>
+          <input type="checkbox" role="switch" id="sc-reach" class="switch" />
+        </label>
+      </section>
+      <section>
+        <h2>Quanto conta <button class="link" id="sc-reset" hidden>Pesi iniziali</button></h2>
+        <div id="sc-weights"></div>
+      </section>
+      <section>
+        <h2>Quanto fidarsi</h2>
+        <div id="sc-trust"></div>
+      </section>
+    </div>
+
+    <div class="scroll only-explore">
       <section>
         <h2>Colore</h2>
         <div class="segmented grid" id="color-seg" role="radiogroup" aria-label="Colore per">
@@ -112,9 +146,26 @@
 
   <!-- ============ colonna destra: dettagli e viste coordinate ============ -->
   <aside class="side right" id="side-right" aria-label="Dettagli e viste coordinate">
-    <section class="glass card details"><div id="details" class="card-body"></div></section>
+    <section class="glass card proposals only-scout"><div class="card-body">
+      <header class="card-head">
+        <h2>Con chi collaborare</h2>
+        <button class="icon-btn ghost collapse" data-collapse="right" title="Nascondi pannello" aria-label="Nascondi pannello">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="3"/><path d="M12 3.5v13"/></svg>
+        </button>
+      </header>
+      <div id="sc-rank"></div>
+    </div></section>
+    <section class="glass card details sheet only-scout"><div class="card-body">
+      <div class="segmented grid" id="sc-tabs" role="radiogroup" aria-label="Scheda o confronto">
+        <button data-tab="sheet" role="radio">Scheda</button>
+        <button data-tab="compare" role="radio">Confronto</button>
+      </div>
+      <div id="sc-sheet"></div>
+    </div></section>
 
-    <section class="glass card charts"><div class="card-body">
+    <section class="glass card details only-explore"><div id="details" class="card-body"></div></section>
+
+    <section class="glass card charts only-explore"><div class="card-body">
       <header class="card-head">
         <h2>Componenti connesse</h2>
         <button class="icon-btn ghost collapse" data-collapse="right" title="Nascondi pannello" aria-label="Nascondi pannello">

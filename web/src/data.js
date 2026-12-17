@@ -32,8 +32,11 @@ export const SUB_LABEL = {
 export async function loadGraph(url = './graph.json') {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Impossibile caricare ${url}: HTTP ${res.status}`);
-  const raw = await res.json();
+  return indexGraph(await res.json());
+}
 
+/** Indicizza il JSON grezzo. Senza DOM né fetch: usato anche da preprocess/backtest.mjs. */
+export function indexGraph(raw) {
   const nodes = raw.nodes.map((n, i) => ({
     ...n,
     idx: i,

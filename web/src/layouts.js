@@ -92,6 +92,49 @@ export function egoLayout(G, focus, hops, nodeOk, edgeOk) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Tavola di Scouting: label → suoi act ⇢ candidati ← loro label        */
+/* ------------------------------------------------------------------ */
+/** @param aspect altezza/larghezza dell'area libera: le righe si distanziano fino a riempirla */
+export function boardLayout(label, rows, labelsOf, aspect = 1) {
+  const X = [0, 190, 430, 620];
+  const ROW = Math.max(44, Math.min(160, (X[3] * aspect) / Math.max(4, rows.length - 1)));
+  const pos = new Map();
+  const mid = ((rows.length - 1) * ROW) / 2;
+  rows.forEach((r, i) => pos.set(r.b, { x: X[2], y: i * ROW, lp: 'below', role: 'cand' }));
+
+  // colonne di servizio: ogni nodo al baricentro delle righe a cui è legato, senza sovrapposizioni
+  const column = (pairs, x, gap, lp, role) => {
+    const by = new Map();
+    for (const [n, y] of pairs) if (n && !pos.has(n)) { if (!by.has(n)) by.set(n, []); by.get(n).push(y); }
+    const items = [...by].map(([n, ys]) => ({ n, y: ys.reduce((a, b) => a + b, 0) / ys.length })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < items.length; i++) items[i].y = Math.max(items[i].y, items[i - 1].y + gap);
+    // se la colonna è scivolata in basso, la ricentra sulle righe
+    const shift = items.length ? Math.max(0, items[items.length - 1].y - (rows.length - 1) * ROW) / 2 : 0;
+    for (const it of items) pos.set(it.n, { x, y: it.y - shift, lp, role });
+  };
+  pos.set(label, { x: X[0], y: mid, lp: 'below', role: 'label' });
+  column(rows.map((r, i) => [r.a, i * ROW]), X[1], 52, 'below', 'own');
+  column(rows.map((r, i) => [labelsOf(r.b)[0]?.label, i * ROW]), X[3], 44, 'right', 'their');
+
+  const edges = [];
+  const seen = new Set();
+  const link = (s, t) => {
+    const k = `${s.idx}-${t.idx}`;
+    if (seen.has(k) || !pos.has(s) || !pos.has(t)) return;
+    seen.add(k);
+    edges.push({ s, t, rel: 'management', sub: null });
+  };
+  for (const r of rows) {
+    link(label, r.a);
+    const l = labelsOf(r.b)[0]?.label;
+    if (l) link(l, r.b);
+  }
+  const top = Math.min(...[...pos.values()].map((p) => p.y)) - ROW * 0.42;
+  const guides = ['La tua label', 'I tuoi act', 'Proposte', 'Le loro label'].map((t, i) => ({ kind: 'text', x: X[i], y: top, label: t }));
+  return { pos, edges, guides, tree: null };
+}
+
+/* ------------------------------------------------------------------ */
 /* Gerarchia label → gruppi → artisti                                  */
 /* ------------------------------------------------------------------ */
 export function hierLayout(G, focus, nodeOk, edgeOk) {

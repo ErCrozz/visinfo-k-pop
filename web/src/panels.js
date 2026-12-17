@@ -4,7 +4,7 @@ import { TYPE_LABEL, NODE_TYPES, REL_LABEL, REL_DESC, RELS, SUB_LABEL } from './
 import { EDGE_DASH } from './renderer.js';
 
 export const fmt = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['', ' €'] }).format(',');
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 const CHIP_LABEL = { female: 'Donne', male: 'Uomini', person: 'Genere n.d.', group: 'Gruppi', label: 'Label' };
 const REL_CHIP = { membership: 'Appartenenza', management: 'Management', collaboration: 'Collaborazione', label: 'Tra label' };
@@ -115,6 +115,7 @@ const ICON = {
   ego: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="5"/><circle cx="10" cy="10" r="8.3"/></svg>',
   hier: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="2" width="5" height="4" rx="1"/><rect x="2" y="14" width="5" height="4" rx="1"/><rect x="13" y="14" width="5" height="4" rx="1"/><path d="M10 6v4M4.5 14v-2.5h11V14"/></svg>',
   comm: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" stroke-dasharray="2.5 2.5"/><circle cx="10" cy="10" r="2.5"/></svg>',
+  scout: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="10" r="2.5"/><circle cx="15.5" cy="10" r="2.5"/><path d="M7.5 10h5" stroke-dasharray="1.5 2.2"/></svg>',
   close: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>',
 };
 
@@ -180,6 +181,7 @@ export function renderDetails(G, n, state, actions) {
       <button class="btn ${state.mode === 'hier' ? 'on' : 'tint'}" data-act="hier">${ICON.hier}Gerarchica</button>
       <button class="btn ${isolated ? 'on' : ''}" data-act="comm" title="Mostra solo la comunità del nodo">${ICON.comm}${isolated ? 'Comunità isolata' : 'Isola comunità'}</button>
       <button class="btn" data-act="clear">${ICON.close}Deseleziona</button>
+      ${actions.canScout(n) ? `<button class="btn tint wide" data-act="scout">${ICON.scout}Con chi collaborare?</button>` : ''}
     </div>
     ${sections || '<p class="empty">Nessun collegamento: nodo isolato.</p>'}`;
 

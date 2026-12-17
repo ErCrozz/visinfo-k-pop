@@ -115,9 +115,10 @@ export class Renderer {
     const ys = nodes.map((n) => (useTarget ? n.ty : n.cy));
     const [x0, x1] = d3.extent(xs), [y0, y1] = d3.extent(ys);
     const pad = 40;
-    const { r, t: top, b } = this.insets;
+    const { t: top, b } = this.insets;
+    const r = this.insets.r + (this.scene?.fitPad?.r || 0);
     // nella vista gerarchica i nomi dei livelli occupano un margine a sinistra
-    const l = this.insets.l + (this.scene?.guides?.some((g) => g.kind === 'level') ? 64 : 0);
+    const l = this.insets.l + (this.scene?.guides?.some((g) => g.kind === 'level') ? 64 : 0) + (this.scene?.fitPad?.l || 0);
     const fw = Math.max(120, this.w - l - r), fh = Math.max(120, this.h - top - b);
     const bw = Math.max(x1 - x0, 1), bh = Math.max(y1 - y0, 1);
     const k = Math.min(4, Math.max(0.02, Math.min((fw - 2 * pad) / bw, (fh - 2 * pad) / bh)));
@@ -225,6 +226,19 @@ export class Renderer {
       ctx.lineTo(this.sx(e.t.cx), this.sy(e.t.cy));
       ctx.stroke();
     }
+    // archi "fantasma": collaborazioni che non esistono ancora (vista Scouting)
+    ctx.strokeStyle = T.accent;
+    ctx.lineCap = 'round';
+    for (const g of scene.ghosts || []) {
+      ctx.setLineDash(g.on ? [7, 6] : [2, 6]);
+      ctx.globalAlpha = Math.min(g.s.alpha, g.t.alpha) * (g.on ? 1 : 0.5) * (hover && g.s !== hover && g.t !== hover ? 0.4 : 1);
+      ctx.lineWidth = g.on ? 2.6 : 1.5;
+      const x0 = this.sx(g.s.cx), y0 = this.sy(g.s.cy), x1 = this.sx(g.t.cx), y1 = this.sy(g.t.cy);
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.bezierCurveTo(x0 + (x1 - x0) * 0.45, y0, x0 + (x1 - x0) * 0.55, y1, x1, y1);
+      ctx.stroke();
+    }
     ctx.setLineDash([]);
 
     // --- nodi: prima quelli attenuati, poi quelli in evidenza
@@ -280,6 +294,7 @@ export class Renderer {
       } else if (g.kind === 'text') {
         ctx.fillStyle = T.muted;
         ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
         ctx.fillText(g.label, this.sx(g.x), this.sy(g.y));
       }
     }
@@ -311,11 +326,12 @@ export class Renderer {
       if (count >= budget && p < 1e6) break;
       const x = this.sx(n.cx), y = this.sy(n.cy), r = this.screenRadius(n);
       if (x < -50 || y < -20 || x > this.w + 50 || y > this.h + 20) continue;
-      const text = truncate(n.name, n === hover ? 60 : 26);
+      const text = (scene.labelPrefix?.(n) || '') + truncate(n.name, n === hover ? 60 : 26);
       const w = ctx.measureText(text).width, h = 13;
       const lp = scene.labelPlacement?.(n) || { lp: 'below' };
       let tx, ty, align;
       if (lp.lp === 'right') { tx = x + r + 5; ty = y; align = 'left'; }
+      else if (lp.lp === 'left') { tx = x - r - 5; ty = y; align = 'right'; }
       else if (lp.lp === 'above') { tx = x; ty = y - r - 9; align = 'center'; }
       else if (lp.lp === 'radial') {
         const c = Math.cos(lp.angle), s = Math.sin(lp.angle);
